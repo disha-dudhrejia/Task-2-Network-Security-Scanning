@@ -1,0 +1,682 @@
+=========================================================================================================================================================================================
+                                                                       Network Security & Scanning – Detailed Notes
+=========================================================================================================================================================================================
+                                                                                    1. Reconnaissance
+=========================================================================================================================================================================================
+Reconnaissance (Recon) is the process of gathering information about a target before performing security assessments.
+
+## Types of Reconnaissance
+
+### A. Passive Reconnaissance
+
+Information is collected without directly interacting with the target.
+
+#### WHOIS
+
+Provides domain registration information.
+
+**Purpose:**
+
+* Domain owner details
+* Registrar information
+* Registration dates
+* Name servers
+
+**Example**
+
+```bash
+whois example.com
+```
+
+**Output Analysis**
+
+* Domain Creation Date
+* Expiration Date
+* Registrar
+* DNS Information
+
+---
+
+### NSLOOKUP
+
+Used to query DNS records.
+
+**Example**
+
+```bash
+nslookup example.com
+```
+
+**Find DNS Records**
+
+```bash
+nslookup -type=MX example.com
+```
+
+**Common Records**
+
+| Record | Purpose          |
+| ------ | ---------------- |
+| A      | IPv4 Address     |
+| AAAA   | IPv6 Address     |
+| MX     | Mail Server      |
+| NS     | Name Server      |
+| TXT    | Verification/SPF |
+
+---
+
+### Google Dorking
+
+Advanced search operators for finding publicly indexed information.
+
+Examples:
+
+```text
+site:example.com
+```
+
+```text
+site:example.com filetype:pdf
+```
+
+```text
+intitle:index of
+```
+
+Use only for authorized research and exposure discovery.
+
+---
+
+### Shodan
+
+Search engine for internet-connected devices.
+
+Can reveal:
+
+* Open ports
+* Running services
+* Device banners
+* Exposed systems
+
+Search Examples:
+
+```text
+apache port:80
+```
+
+```text
+country:US nginx
+```
+
+---
+
+## Active Reconnaissance
+
+### Ping Sweep
+
+Used to identify live hosts.
+
+**Example**
+
+```bash
+ping 192.168.1.1
+```
+
+Network-wide host discovery:
+
+```bash
+nmap -sn 192.168.1.0/24
+```
+
+**Purpose**
+
+* Discover active hosts
+* Verify connectivity
+
+---
+
+### Banner Grabbing
+
+Collects service information from open ports.
+
+Information gathered:
+
+* Server type
+* Software version
+* Protocol details
+
+Example:
+
+```bash
+telnet target 80
+```
+
+Request:
+
+```http
+HEAD / HTTP/1.0
+```
+
+Response may reveal:
+
+```http
+Server: Apache/2.4.57
+```
+
+---
+=========================================================================================================================================================================================
+                                                                              2. Port & Service Scanning
+=========================================================================================================================================================================================
+Port scanning identifies accessible services.
+
+---
+
+## TCP Scan
+
+TCP ports support reliable communication.
+
+Common ports:
+
+| Port | Service |
+| ---- | ------- |
+| 21   | FTP     |
+| 22   | SSH     |
+| 23   | Telnet  |
+| 25   | SMTP    |
+| 53   | DNS     |
+| 80   | HTTP    |
+| 443  | HTTPS   |
+| 3306 | MySQL   |
+
+---
+
+## SYN Scan
+
+A stealthier method that sends SYN packets and observes responses.
+
+**Purpose**
+
+* Identify open ports
+* Minimize connection establishment
+
+Result Interpretation:
+
+| Response    | Meaning  |
+| ----------- | -------- |
+| SYN/ACK     | Open     |
+| RST         | Closed   |
+| No Response | Filtered |
+
+---
+
+## UDP Scan
+
+UDP services do not establish connections.
+
+Examples:
+
+* DNS
+* SNMP
+* DHCP
+
+Challenges:
+
+* Slower
+* More false negatives
+
+---
+
+## Service Version Detection
+
+Identifies software versions.
+
+Example:
+
+```bash
+nmap -sV target
+```
+
+Output:
+
+```text
+22/tcp OpenSSH 8.x
+80/tcp Apache 2.x
+```
+
+---
+
+## Operating System Detection
+
+Determines likely operating system through network fingerprinting.
+
+Example:
+
+```bash
+nmap -O target
+```
+
+Possible Results:
+
+```text
+Linux
+Windows Server
+FreeBSD
+```
+
+---
+
+## Scan Report Analysis
+
+Typical report structure:
+
+### Host Information
+
+```text
+IP Address
+Hostname
+OS
+```
+
+### Open Ports
+
+```text
+22 SSH
+80 HTTP
+443 HTTPS
+```
+
+### Services
+
+```text
+Apache
+OpenSSH
+MySQL
+```
+
+### Risk Summary
+
+```text
+Critical
+High
+Medium
+Low
+```
+
+---
+=========================================================================================================================================================================================
+                                                                        3. Vulnerability Scanning
+=========================================================================================================================================================================================
+Vulnerability scanning identifies known weaknesses.
+
+---
+
+## OpenVAS (Greenbone)
+
+Open-source vulnerability scanner.
+
+Capabilities:
+
+* Network scans
+* CVE detection
+* Misconfiguration checks
+
+Workflow:
+
+1. Create target
+2. Configure task
+3. Run scan
+4. Review report
+
+---
+
+## Nessus Essentials
+
+Popular vulnerability assessment tool.
+
+Detects:
+
+* Missing patches
+* Weak configurations
+* Outdated software
+* Known vulnerabilities
+
+---
+
+## Metasploitable2 Lab
+
+Intentionally vulnerable Linux machine.
+
+Contains:
+
+* Weak FTP services
+* Vulnerable web apps
+* Misconfigured services
+
+Used only in labs.
+
+---
+
+## Vulnerability Severity Ratings
+
+### Critical
+
+Immediate compromise possible.
+
+Example:
+
+```text
+Remote Code Execution
+```
+
+---
+
+### High
+
+Severe impact but may require conditions.
+
+Example:
+
+```text
+Authentication bypass
+```
+
+---
+
+### Medium
+
+Moderate security issue.
+
+Example:
+
+```text
+Information disclosure
+```
+
+---
+
+### Low
+
+Minor weakness.
+
+Example:
+
+```text
+Version disclosure
+```
+
+---
+
+## Sample Vulnerability Report
+
+| Severity | Vulnerability            |
+| -------- | ------------------------ |
+| Critical | Remote Code Execution    |
+| High     | Weak Password Policy     |
+| Medium   | Missing Security Headers |
+| Low      | Information Disclosure   |
+
+---
+=========================================================================================================================================================================================
+                                                                        4. Packet Analysis using Wireshark
+=========================================================================================================================================================================================
+Wireshark captures and analyzes network traffic.
+
+---
+
+## Packet Structure
+
+### Layer 2
+
+Ethernet
+
+### Layer 3
+
+IP
+
+### Layer 4
+
+TCP / UDP
+
+### Layer 7
+
+HTTP / DNS / FTP
+
+---
+
+## Capturing Traffic
+
+Steps:
+
+1. Open Wireshark
+2. Select Interface
+3. Start Capture
+4. Generate Traffic
+5. Stop Capture
+
+---
+
+## HTTP Analysis
+
+Filter:
+
+```text
+http
+```
+
+Can reveal:
+
+* Requests
+* Responses
+* URLs
+* Headers
+
+---
+
+## DNS Analysis
+
+Filter:
+
+```text
+dns
+```
+
+Shows:
+
+* Domain lookups
+* DNS responses
+
+---
+
+## FTP Analysis
+
+Filter:
+
+```text
+ftp
+```
+
+FTP transmits credentials in plaintext.
+
+Example observation:
+
+```text
+USER admin
+PASS password123
+```
+
+This demonstrates why encrypted alternatives are preferred.
+
+---
+
+## TCP Three-Way Handshake
+
+Observed as:
+
+```text
+SYN
+SYN-ACK
+ACK
+```
+
+Purpose:
+
+* Connection establishment
+
+---
+
+## Traffic Statistics
+
+Useful Wireshark Features:
+
+### Protocol Hierarchy
+
+```text
+HTTP
+DNS
+TCP
+UDP
+```
+
+### Endpoints
+
+Shows:
+
+* Top IPs
+* Traffic volume
+
+### Conversations
+
+Shows:
+
+* Host-to-host communication
+
+---
+
+# SYN Flood (Conceptual Overview)
+
+A SYN flood is a Denial-of-Service technique where a server receives excessive connection initiation requests, exhausting resources.
+
+### Normal Process
+
+```text
+Client -> SYN
+Server -> SYN-ACK
+Client -> ACK
+```
+
+### During Flood
+
+```text
+Many SYN packets
+No final ACK
+```
+
+Result:
+
+```text
+Connection table exhaustion
+```
+
+### Detection
+
+Look for:
+
+* Excessive SYN packets
+* Large number of half-open connections
+
+Wireshark Filter:
+
+```text
+tcp.flags.syn == 1
+```
+
+---
+=========================================================================================================================================================================================
+                                                                            5. Firewall Basics
+=========================================================================================================================================================================================
+A firewall controls inbound and outbound traffic based on defined rules.
+
+---
+
+## Firewall Functions
+
+* Allow traffic
+* Deny traffic
+* Log activity
+* Segment networks
+
+---
+
+## Types
+
+### Host-Based Firewall
+
+Examples:
+
+* Windows Defender Firewall
+* UFW
+
+---
+
+### Network Firewall
+
+Examples:
+
+* Cisco ASA
+* Palo Alto
+* Fortinet
+
+---
+
+## Linux Firewall Concepts (iptables)
+
+### Allow SSH
+
+```bash
+iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+```
+
+### Block Port
+
+```bash
+iptables -A INPUT -p tcp --dport 23 -j DROP
+```
+
+### View Rules
+
+```bash
+iptables -L
+```
+
+---
+
+## Firewall Rule Components
+
+| Component | Meaning             |
+| --------- | ------------------- |
+| INPUT     | Incoming Traffic    |
+| OUTPUT    | Outgoing Traffic    |
+| ACCEPT    | Allow               |
+| DROP      | Silently Block      |
+| REJECT    | Block with Response |
+
+---
+
+## Demonstrating Port Scan Detection
+
+Indicators:
+
+* Multiple connection attempts
+* Sequential port access
+* Abnormal scan patterns
+
+Firewall logs can record:
+
+```text
+Source IP
+Destination Port
+Timestamp
+Action Taken
+```
+
+=========================================================================================================================================================================================
